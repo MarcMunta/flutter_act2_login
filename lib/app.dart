@@ -10,7 +10,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Actividad 3 Flutter',
+      title: 'Actividad 4 Flutter',
       theme: AppTheme.theme,
       home: const LoginScreen(),
     );

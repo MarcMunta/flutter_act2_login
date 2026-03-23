@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../data/city_data.dart';
 import '../theme/app_colors.dart';
 import '../widgets/background_decorations.dart';
 import '../widgets/styled_text_field.dart';
-import 'counter_screen.dart';
+import 'city_list_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -13,6 +14,7 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
+  final _formKey = GlobalKey<FormState>();
   final _usernameController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
@@ -31,21 +33,25 @@ class _LoginScreenState extends State<LoginScreen> {
     final username = _usernameController.text.trim();
     final password = _passwordController.text;
 
-    if (username == 'Usuario' && password == '12345') {
-      setState(() {
-        _errorMessage = null;
-      });
+    setState(() {
+      _errorMessage = null;
+    });
 
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
+
+    if (username == 'user' && password == 'pass12345') {
       Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) => CounterScreen(username: username),
+          builder: (_) => CityListScreen(username: username),
         ),
       );
       return;
     }
 
     setState(() {
-      _errorMessage = 'Credenciales incorrectas. Prueba con Usuario y 12345.';
+      _errorMessage = 'Credenciales incorrectas. Usa user / pass12345.';
     });
   }
 
@@ -53,6 +59,31 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() {
       _obscurePassword = !_obscurePassword;
     });
+  }
+
+  String? _validateUsername(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Introduce un nombre de usuario.';
+    }
+
+    return null;
+  }
+
+  String? _validatePassword(String? value) {
+    final password = value ?? '';
+
+    if (password.isEmpty) {
+      return 'Introduce una contrasena.';
+    }
+    if (password.length < 7) {
+      return 'La contrasena debe tener al menos 7 caracteres.';
+    }
+    if (!RegExp(r'[A-Za-z]').hasMatch(password) ||
+        !RegExp(r'\d').hasMatch(password)) {
+      return 'La contrasena debe incluir letras y numeros.';
+    }
+
+    return null;
   }
 
   @override
@@ -68,7 +99,7 @@ class _LoginScreenState extends State<LoginScreen> {
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(24),
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 460),
+                  constraints: const BoxConstraints(maxWidth: 480),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -85,7 +116,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                         ),
                         child: const Text(
-                          'Actividad 3 - Login + Stateful',
+                          'Actividad 4 - Login + Hero',
                           style: TextStyle(
                             color: AppColors.primary,
                             fontWeight: FontWeight.w700,
@@ -94,12 +125,13 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       const SizedBox(height: 20),
                       Text(
-                        'Acceso con una interfaz mas solida y limpia.',
+                        'Accede al panel y explora ciudades destacadas.',
                         style: theme.textTheme.headlineLarge,
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        'La imagen del enunciado solo marca la funcionalidad. Aqui mantengo el login y la navegacion, pero con un diseno mas actual.',
+                        'El formulario usa Form, valida el password y despues abre una lista '
+                        'de ciudades con navegacion a detalle.',
                         style: theme.textTheme.bodyLarge,
                       ),
                       const SizedBox(height: 28),
@@ -154,7 +186,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                       ),
                                       const SizedBox(height: 6),
                                       Text(
-                                        'Introduce tus datos para acceder al panel del contador.',
+                                        'Usuario demo: user\nPassword demo: pass12345',
                                         style: theme.textTheme.bodyMedium,
                                       ),
                                     ],
@@ -163,29 +195,38 @@ class _LoginScreenState extends State<LoginScreen> {
                               ],
                             ),
                             const SizedBox(height: 28),
-                            StyledTextField(
-                              controller: _usernameController,
-                              label: 'Usuario',
-                              hintText: 'Escribe Usuario',
-                              prefixIcon: Icons.person_rounded,
-                              textInputAction: TextInputAction.next,
-                            ),
-                            const SizedBox(height: 16),
-                            StyledTextField(
-                              controller: _passwordController,
-                              label: 'Contrasena',
-                              hintText: 'Escribe 12345',
-                              prefixIcon: Icons.lock_rounded,
-                              obscureText: _obscurePassword,
-                              textInputAction: TextInputAction.done,
-                              onSubmitted: (_) => _attemptLogin(),
-                              suffixIcon: IconButton(
-                                onPressed: _togglePasswordVisibility,
-                                icon: Icon(
-                                  _obscurePassword
-                                      ? Icons.visibility_rounded
-                                      : Icons.visibility_off_rounded,
-                                ),
+                            Form(
+                              key: _formKey,
+                              child: Column(
+                                children: [
+                                  StyledTextField(
+                                    controller: _usernameController,
+                                    label: 'Usuario',
+                                    hintText: 'Escribe user',
+                                    prefixIcon: Icons.person_rounded,
+                                    validator: _validateUsername,
+                                    textInputAction: TextInputAction.next,
+                                  ),
+                                  const SizedBox(height: 16),
+                                  StyledTextField(
+                                    controller: _passwordController,
+                                    label: 'Contrasena',
+                                    hintText: 'Escribe pass12345',
+                                    prefixIcon: Icons.lock_rounded,
+                                    obscureText: _obscurePassword,
+                                    validator: _validatePassword,
+                                    textInputAction: TextInputAction.done,
+                                    onFieldSubmitted: (_) => _attemptLogin(),
+                                    suffixIcon: IconButton(
+                                      onPressed: _togglePasswordVisibility,
+                                      icon: Icon(
+                                        _obscurePassword
+                                            ? Icons.visibility_rounded
+                                            : Icons.visibility_off_rounded,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                             const SizedBox(height: 14),
@@ -239,7 +280,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 ),
                                 icon: const Icon(Icons.login_rounded),
                                 label: const Text(
-                                  'Entrar',
+                                  'Acceder',
                                   style: TextStyle(fontWeight: FontWeight.w700),
                                 ),
                               ),
@@ -258,13 +299,13 @@ class _LoginScreenState extends State<LoginScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Icon(
-                                    Icons.key_rounded,
+                                    Icons.assignment_rounded,
                                     color: AppColors.accent,
                                   ),
                                   SizedBox(width: 12),
                                   Expanded(
                                     child: Text(
-                                      'Credenciales de demo\nUsuario: Usuario\nContrasena: 12345',
+                                      'Requisitos cubiertos\nFormulario con Form\nPassword con letras y numeros\nPaso del usuario a la siguiente pantalla',
                                       style: TextStyle(
                                         color: AppColors.text,
                                         fontWeight: FontWeight.w600,
@@ -273,6 +314,13 @@ class _LoginScreenState extends State<LoginScreen> {
                                     ),
                                   ),
                                 ],
+                              ),
+                            ),
+                            const SizedBox(height: 18),
+                            Text(
+                              'Ciudades preparadas: ${CityData.cities.length}',
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
                           ],

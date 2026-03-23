@@ -4,54 +4,70 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_act2_login/main.dart';
 
 void main() {
-  testWidgets('muestra error con credenciales incorrectas', (
+  testWidgets('valida el formato del password antes de iniciar sesion', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(const MyApp());
 
-    await tester.enterText(find.byType(TextField).at(0), 'demo');
-    await tester.enterText(find.byType(TextField).at(1), '00000');
+    await tester.enterText(find.byType(TextFormField).at(0), 'user');
+    await tester.enterText(find.byType(TextFormField).at(1), 'abc');
 
-    await tester.ensureVisible(find.text('Entrar'));
+    await tester.ensureVisible(find.text('Acceder'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Entrar'));
+    await tester.tap(find.text('Acceder'));
     await tester.pumpAndSettle();
 
     expect(
-      find.text('Credenciales incorrectas. Prueba con Usuario y 12345.'),
+      find.text('La contrasena debe tener al menos 7 caracteres.'),
       findsOneWidget,
     );
-    expect(find.text('Bienvenid@, Usuario'), findsNothing);
+    expect(find.textContaining('Hola,'), findsNothing);
   });
 
-  testWidgets('permite entrar con Usuario y 12345 y usar el contador', (
+  testWidgets(
+    'muestra error si las credenciales son validas pero incorrectas',
+    (WidgetTester tester) async {
+      await tester.pumpWidget(const MyApp());
+
+      await tester.enterText(find.byType(TextFormField).at(0), 'user');
+      await tester.enterText(find.byType(TextFormField).at(1), 'pass6789');
+
+      await tester.ensureVisible(find.text('Acceder'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Acceder'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Credenciales incorrectas. Usa user / pass12345.'),
+        findsOneWidget,
+      );
+      expect(find.text('Hola, user'), findsNothing);
+    },
+  );
+
+  testWidgets('permite entrar y abrir el detalle de una ciudad', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(const MyApp());
 
-    await tester.enterText(find.byType(TextField).at(0), 'Usuario');
-    await tester.enterText(find.byType(TextField).at(1), '12345');
+    await tester.enterText(find.byType(TextFormField).at(0), 'user');
+    await tester.enterText(find.byType(TextFormField).at(1), 'pass12345');
 
-    await tester.ensureVisible(find.text('Entrar'));
+    await tester.ensureVisible(find.text('Acceder'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Entrar'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Bienvenid@, Usuario'), findsOneWidget);
-    expect(find.text('12'), findsOneWidget);
-
-    await tester.ensureVisible(find.text('Sumar'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Sumar'));
+    await tester.tap(find.text('Acceder'));
     await tester.pumpAndSettle();
 
-    expect(find.text('13'), findsOneWidget);
+    expect(find.text('Hola, user'), findsOneWidget);
+    expect(find.text('Delhi'), findsWidgets);
+    expect(find.text('London'), findsWidgets);
 
-    await tester.ensureVisible(find.text('Restar'));
+    await tester.ensureVisible(find.text('Delhi').first);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Restar'));
+    await tester.tap(find.text('Delhi').first);
     await tester.pumpAndSettle();
 
-    expect(find.text('12'), findsOneWidget);
+    expect(find.text('Puntos destacados'), findsOneWidget);
+    expect(find.text('Fuerte Rojo y Jama Masjid'), findsOneWidget);
   });
 }

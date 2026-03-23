@@ -9,8 +9,10 @@ class StyledTextField extends StatelessWidget {
     required this.prefixIcon,
     this.obscureText = false,
     this.suffixIcon,
+    this.validator,
     this.textInputAction,
-    this.onSubmitted,
+    this.keyboardType,
+    this.onFieldSubmitted,
   });
 
   final TextEditingController controller;
@@ -19,8 +21,10 @@ class StyledTextField extends StatelessWidget {
   final IconData prefixIcon;
   final bool obscureText;
   final Widget? suffixIcon;
+  final String? Function(String?)? validator;
   final TextInputAction? textInputAction;
-  final ValueChanged<String>? onSubmitted;
+  final TextInputType? keyboardType;
+  final ValueChanged<String>? onFieldSubmitted;
 
   @override
   Widget build(BuildContext context) {
@@ -34,11 +38,13 @@ class StyledTextField extends StatelessWidget {
           ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 10),
-        TextField(
+        TextFormField(
           controller: controller,
           obscureText: obscureText,
+          keyboardType: keyboardType,
+          validator: validator,
           textInputAction: textInputAction,
-          onSubmitted: onSubmitted,
+          onFieldSubmitted: onFieldSubmitted,
           decoration: InputDecoration(
             hintText: hintText,
             prefixIcon: Icon(prefixIcon),
