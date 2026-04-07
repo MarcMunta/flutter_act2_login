@@ -3,10 +3,11 @@ import 'package:flutter/material.dart';
 class BackgroundDecorations extends StatelessWidget {
   const BackgroundDecorations({super.key, this.invert = false});
 
-  final bool invert;
+  final bool invert; // Cambia paleta para variar fondo entre pantallas.
 
   @override
   Widget build(BuildContext context) {
+    // Gradientes suaves que simulan manchas de color de fondo.
     final topColors = invert
         ? const [Color(0xFFBAE6FD), Color(0xFFE0F2FE)]
         : const [Color(0xFF99F6E4), Color(0xFFCCFBF1)];
@@ -15,6 +16,7 @@ class BackgroundDecorations extends StatelessWidget {
         : const [Color(0xFFBFDBFE), Color(0xFFDBEAFE)];
 
     return IgnorePointer(
+      // Evita que decoraciones bloqueen toques del usuario.
       child: Stack(
         children: [
           Positioned(
@@ -52,6 +54,7 @@ class _BlurCircle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Capa circular con gradiente para construir profundidad visual.
     return Container(
       width: size,
       height: size,

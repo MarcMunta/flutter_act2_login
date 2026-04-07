@@ -5,6 +5,7 @@ import '../models/city.dart';
 class CityData {
   CityData._();
 
+  // Catalogo local de ciudades mostrado en lista y detalle.
   static const cities = <City>[
     City(
       id: 'delhi',
@@ -89,6 +90,7 @@ class CityData {
   ];
 
   static City byId(String id) {
+    // Recupera una ciudad por id para la pantalla de detalle.
     return cities.firstWhere((city) => city.id == id);
   }
 }

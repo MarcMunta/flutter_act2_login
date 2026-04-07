@@ -7,12 +7,12 @@ import '../widgets/city_hero_image.dart';
 class CityDetailScreen extends StatelessWidget {
   const CityDetailScreen({super.key, required this.cityId});
 
-  final String cityId;
+  final String cityId; // Id recibido desde la lista para buscar la ciudad.
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final city = CityData.byId(cityId);
+    final city = CityData.byId(cityId); // Carga datos de la ciudad seleccionada.
 
     return Scaffold(
       appBar: AppBar(title: Text(city.name)),
@@ -71,6 +71,7 @@ class CityDetailScreen extends StatelessWidget {
                           spacing: 10,
                           runSpacing: 10,
                           children: [
+                            // Metadatos principales en chips visuales.
                             _MetaChip(
                               icon: Icons.public_rounded,
                               text: city.country,
@@ -94,7 +95,7 @@ class CityDetailScreen extends StatelessWidget {
                           style: theme.textTheme.titleLarge,
                         ),
                         const SizedBox(height: 12),
-                        for (final point in city.highlights) ...[
+                        for (final point in city.highlights) ...[ // Lista dinamica de puntos destacados.
                           _HighlightTile(point: point, color: city.color),
                           const SizedBox(height: 10),
                         ],
@@ -124,6 +125,7 @@ class _MetaChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Chip reutilizable para mostrar metadata corta.
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
@@ -153,6 +155,7 @@ class _HighlightTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Elemento visual para cada highlight de la ciudad.
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(

@@ -15,10 +15,10 @@ class StyledTextField extends StatelessWidget {
     this.onFieldSubmitted,
   });
 
-  final TextEditingController controller;
-  final String label;
-  final String hintText;
-  final IconData prefixIcon;
+  final TextEditingController controller; // Control externo para leer/escribir valor.
+  final String label; // Titulo del campo mostrado encima.
+  final String hintText; // Ayuda visual dentro del input.
+  final IconData prefixIcon; // Icono contextual a la izquierda.
   final bool obscureText;
   final Widget? suffixIcon;
   final String? Function(String?)? validator;
@@ -28,6 +28,7 @@ class StyledTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Envoltura comun para mantener consistencia entre campos del formulario.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -42,7 +43,7 @@ class StyledTextField extends StatelessWidget {
           controller: controller,
           obscureText: obscureText,
           keyboardType: keyboardType,
-          validator: validator,
+          validator: validator, // Reutiliza validadores definidos en cada pantalla.
           textInputAction: textInputAction,
           onFieldSubmitted: onFieldSubmitted,
           decoration: InputDecoration(

@@ -9,9 +9,10 @@ import 'city_detail_screen.dart';
 class CityListScreen extends StatelessWidget {
   const CityListScreen({super.key, required this.username});
 
-  final String username;
+  final String username; // Valor recibido desde el login para personalizar saludo.
 
   void _openCity(BuildContext context, String cityId) {
+    // Navega al detalle usando el id de la ciudad seleccionada.
     Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => CityDetailScreen(cityId: cityId)),
     );
@@ -22,7 +23,7 @@ class CityListScreen extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text('Hola, $username')),
+      appBar: AppBar(title: Text('Hola, $username')), // Confirma sesion iniciada.
       body: Stack(
         children: [
           const BackgroundDecorations(invert: true),
@@ -68,7 +69,7 @@ class CityListScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 18),
-                for (final city in CityData.cities) ...[
+                for (final city in CityData.cities) ...[ // Renderiza una card por ciudad del catalogo.
                   CityCard(
                     city: city,
                     onTap: () => _openCity(context, city.id),

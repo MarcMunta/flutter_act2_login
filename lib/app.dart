@@ -8,11 +8,12 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Configuracion global de navegacion, tema y pantalla inicial.
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Actividad 4 Flutter',
-      theme: AppTheme.theme,
-      home: const LoginScreen(),
+      theme: AppTheme.theme, // Aplica estilos compartidos a toda la app.
+      home: const LoginScreen(), // Primer flujo que ve el usuario.
     );
   }
 }

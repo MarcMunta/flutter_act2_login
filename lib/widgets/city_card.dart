@@ -6,17 +6,18 @@ import 'city_hero_image.dart';
 class CityCard extends StatelessWidget {
   const CityCard({super.key, required this.city, required this.onTap});
 
-  final City city;
-  final VoidCallback onTap;
+  final City city; // Datos de la ciudad a representar.
+  final VoidCallback onTap; // Accion al tocar la tarjeta.
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
+    // Tarjeta interactiva de la ciudad en la lista principal.
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: onTap,
+        onTap: onTap, // Dispara navegacion al detalle.
         child: Padding(
           padding: const EdgeInsets.all(14),
           child: Row(
@@ -89,6 +90,7 @@ class _InfoBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Badge compacto para metadatos (ej. poblacion).
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(

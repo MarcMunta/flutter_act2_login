@@ -11,7 +11,7 @@ class CityHeroImage extends StatelessWidget {
     this.borderRadius = const BorderRadius.all(Radius.circular(24)),
   });
 
-  final City city;
+  final City city; // Datos visuales y metadata de la ciudad.
   final double height;
   final double width;
   final BorderRadius borderRadius;
@@ -19,7 +19,7 @@ class CityHeroImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Hero(
-      tag: 'city-${city.id}',
+      tag: 'city-${city.id}', // Debe coincidir entre lista y detalle para la animacion.
       child: ClipRRect(
         borderRadius: borderRadius,
         child: SizedBox(
@@ -28,7 +28,7 @@ class CityHeroImage extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              Image.asset(city.assetPath, fit: BoxFit.cover),
+              Image.asset(city.assetPath, fit: BoxFit.cover), // Imagen principal de la ciudad.
               DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
@@ -41,7 +41,7 @@ class CityHeroImage extends StatelessWidget {
                   ),
                 ),
               ),
-              Positioned(
+              Positioned( // Etiqueta superpuesta con nombre e icono.
                 left: 16,
                 bottom: 16,
                 child: Container(

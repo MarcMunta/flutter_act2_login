@@ -6,6 +6,7 @@ class AppTheme {
   AppTheme._();
 
   static ThemeData get theme {
+    // Base Material 3 desde la que extendemos estilos propios.
     final baseTheme = ThemeData(
       useMaterial3: true,
       colorScheme: ColorScheme.fromSeed(
@@ -14,6 +15,7 @@ class AppTheme {
       ),
     );
 
+    // Tema final con componentes y tipografia consistentes.
     return baseTheme.copyWith(
       scaffoldBackgroundColor: AppColors.background,
       appBarTheme: const AppBarTheme(
@@ -28,7 +30,7 @@ class AppTheme {
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       ),
-      textTheme: baseTheme.textTheme.copyWith(
+      textTheme: baseTheme.textTheme.copyWith( // Ajuste fino de jerarquia tipografica.
         headlineLarge: baseTheme.textTheme.headlineLarge?.copyWith(
           color: AppColors.text,
           fontWeight: FontWeight.w800,
@@ -72,7 +74,7 @@ class AppTheme {
           ),
         ),
       ),
-      inputDecorationTheme: InputDecorationTheme(
+      inputDecorationTheme: InputDecorationTheme( // Estilo reutilizado por TextFormField.
         filled: true,
         fillColor: Colors.white,
         contentPadding: const EdgeInsets.symmetric(

@@ -14,54 +14,62 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final _formKey = GlobalKey<FormState>();
-  final _usernameController = TextEditingController();
-  final _passwordController = TextEditingController();
-  bool _obscurePassword = true;
-  String? _errorMessage;
+  final _formKey = GlobalKey<FormState>(); // Estado del formulario y validacion.
+  final _usernameController = TextEditingController(); // Controla el input usuario.
+  final _passwordController = TextEditingController(); // Controla el input password.
+  bool _obscurePassword = true; // Alterna ocultar/mostrar la contrasena.
+  String? _errorMessage; // Mensaje de error visible en pantalla.
 
   @override
   void dispose() {
+    // Libera recursos de los TextEditingController.
     _usernameController.dispose();
     _passwordController.dispose();
     super.dispose();
   }
 
   void _attemptLogin() {
+    // Cierra teclado para mejorar UX antes de validar.
     FocusScope.of(context).unfocus();
 
+    // Lee credenciales ingresadas por el usuario.
     final username = _usernameController.text.trim();
     final password = _passwordController.text;
 
     setState(() {
-      _errorMessage = null;
+      _errorMessage = null; // Limpia errores previos.
     });
 
+    // Ejecuta validadores declarados en cada campo del Form.
     if (!_formKey.currentState!.validate()) {
       return;
     }
 
+    // Permite acceso solo con credenciales demo definidas.
     if (username == 'user' && password == 'pass12345') {
       Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) => CityListScreen(username: username),
+          builder: (_) => CityListScreen(username: username), // Pasa el usuario a la siguiente pantalla.
         ),
       );
       return;
     }
 
     setState(() {
+      // Feedback inmediato si usuario/password no coinciden.
       _errorMessage = 'Credenciales incorrectas. Usa user / pass12345.';
     });
   }
 
   void _togglePasswordVisibility() {
     setState(() {
+      // Alterna visibilidad del password en el campo.
       _obscurePassword = !_obscurePassword;
     });
   }
 
   String? _validateUsername(String? value) {
+    // Evita continuar con usuario vacio.
     if (value == null || value.trim().isEmpty) {
       return 'Introduce un nombre de usuario.';
     }
@@ -72,12 +80,15 @@ class _LoginScreenState extends State<LoginScreen> {
   String? _validatePassword(String? value) {
     final password = value ?? '';
 
+    // Requiere que el campo no este vacio.
     if (password.isEmpty) {
       return 'Introduce una contrasena.';
     }
+    // Enforce longitud minima basica.
     if (password.length < 7) {
       return 'La contrasena debe tener al menos 7 caracteres.';
     }
+    // Exige combinacion de letras y numeros.
     if (!RegExp(r'[A-Za-z]').hasMatch(password) ||
         !RegExp(r'\d').hasMatch(password)) {
       return 'La contrasena debe incluir letras y numeros.';
@@ -90,6 +101,7 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
+    // Pantalla de login con fondo decorativo y tarjeta de formulario.
     return Scaffold(
       body: Stack(
         children: [
@@ -196,7 +208,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                             const SizedBox(height: 28),
                             Form(
-                              key: _formKey,
+                              key: _formKey, // Conecta validacion de todos los campos.
                               child: Column(
                                 children: [
                                   StyledTextField(
@@ -231,7 +243,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                             const SizedBox(height: 14),
                             AnimatedSwitcher(
-                              duration: const Duration(milliseconds: 220),
+                              duration: const Duration(milliseconds: 220), // Anima entrada/salida del error.
                               child: _errorMessage == null
                                   ? const SizedBox.shrink()
                                   : Container(
