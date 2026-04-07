@@ -1,403 +1,212 @@
-# Actividad 3 Flutter
+# INFORME FINAL - ACTIVIDAD 4 FLUTTER
 
-## 1. Dos pantallas con formulario y login
+## 1. Datos de entrega
+- Actividad: Login + Lista de ciudades + Detalle con Hero
+- Repositorio: flutter_act2_login
 
-**La app tiene 2 pantallas y la primera incluye un formulario con botón de login y campos de texto.**
+## 2. Objetivo
 
-Respuesta:
+Objetivo general:
 
-Si, la app tiene una pantalla de login con dos campos de texto y un boton para entrar.
+Desarrollar una aplicacion Flutter con autenticacion basica mediante formulario, validaciones de entrada y navegacion entre pantallas, aplicando buenas practicas de estructura, reutilizacion de widgets y presentacion visual.
 
-Codigo que lo demuestra:
+Objetivos especificos:
+
+1. Implementar un formulario de login con validacion de usuario y contrasena.
+2. Restringir el acceso a la segunda pantalla usando credenciales correctas.
+3. Mostrar una lista de ciudades y abrir una pantalla de detalle por cada una.
+4. Aplicar un tema global para mantener consistencia visual.
+5. Verificar el flujo principal con pruebas de widgets.
+
+## 3. Alcance del trabajo
+
+El trabajo realizado incluye:
+
+1. Pantalla de login con `Form`, validadores y feedback visual de errores.
+2. Pantalla de listado de ciudades con tarjetas personalizadas.
+3. Pantalla de detalle de ciudad con carga por identificador.
+4. Animacion Hero entre lista y detalle.
+5. Organizacion por capas: `screens`, `widgets`, `models`, `data`, `theme`.
+6. Pruebas automatizadas para validacion y navegacion.
+
+## 4. Arquitectura del proyecto
+
+```text
+lib/
+  main.dart
+  app.dart
+  screens/
+    login_screen.dart
+    city_list_screen.dart
+    city_detail_screen.dart
+  widgets/
+    styled_text_field.dart
+    city_card.dart
+    city_hero_image.dart
+    background_decorations.dart
+  models/
+    city.dart
+  data/
+    city_data.dart
+  theme/
+    app_theme.dart
+    app_colors.dart
+
+test/
+  widget_test.dart
+```
+
+Responsabilidades principales:
+
+1. `main.dart`: punto de entrada de la app.
+2. `app.dart`: configuracion global de `MaterialApp`, tema y pantalla inicial.
+3. `login_screen.dart`: validacion del formulario y control de acceso.
+4. `city_list_screen.dart`: listado de elementos y navegacion a detalle.
+5. `city_detail_screen.dart`: presentacion de informacion detallada.
+6. `city.dart` y `city_data.dart`: modelo y fuente de datos.
+7. `app_theme.dart` y `app_colors.dart`: consistencia visual global.
+
+## 5. Desarrollo tecnico y explicacion breve del codigo
+
+### 5.1 Inicio de la aplicacion
 
 ```dart
-class MyApp extends StatelessWidget {
-	const MyApp({super.key});
-
-	@override
-	Widget build(BuildContext context) {
-		return MaterialApp(
-			debugShowCheckedModeBanner: false,
-			title: 'Actividad 3 Flutter',
-			theme: AppTheme.theme,
-			home: const LoginScreen(),
-		);
-	}
+void main() {
+  runApp(const MyApp());
 }
 ```
 
-```dart
-class LoginScreen extends StatefulWidget {
-	const LoginScreen({super.key});
+Explicacion breve:
 
-	@override
-	State<LoginScreen> createState() => _LoginScreenState();
+- Inicia el arbol de widgets y monta la aplicacion principal.
+
+### 5.2 Configuracion global
+
+```dart
+return MaterialApp(
+  debugShowCheckedModeBanner: false,
+  title: 'Actividad 4 Flutter',
+  theme: AppTheme.theme,
+  home: const LoginScreen(),
+);
+```
+
+Explicacion breve:
+
+- Define tema compartido, titulo y pantalla inicial.
+
+### 5.3 Validacion y autenticacion en login
+
+```dart
+if (!_formKey.currentState!.validate()) {
+  return;
+}
+
+if (username == 'user' && password == 'pass12345') {
+  Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => CityListScreen(username: username),
+    ),
+  );
+  return;
+}
+
+setState(() {
+  _errorMessage = 'Credenciales incorrectas. Usa user / pass12345.';
+});
+```
+
+Explicacion breve:
+
+1. Se validan primero todos los campos del formulario.
+2. Si las credenciales son correctas, navega a la lista.
+3. Si no coinciden, muestra mensaje de error.
+
+Credenciales demo:
+
+- Usuario: `user`
+- Contrasena: `pass12345`
+
+### 5.4 Navegacion lista -> detalle
+
+```dart
+void _openCity(BuildContext context, String cityId) {
+  Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => CityDetailScreen(cityId: cityId),
+    ),
+  );
 }
 ```
 
+Explicacion breve:
+
+- Se pasa el `id` de la ciudad seleccionada para cargar sus datos en detalle.
+
+### 5.5 Carga por identificador y Hero
+
 ```dart
-StyledTextField(
-	controller: _usernameController,
-	label: 'Usuario',
-	hintText: 'Escribe Usuario',
-	prefixIcon: Icons.person_rounded,
-	textInputAction: TextInputAction.next,
-),
-const SizedBox(height: 16),
-StyledTextField(
-	controller: _passwordController,
-	label: 'Contrasena',
-	hintText: 'Escribe 12345',
-	prefixIcon: Icons.lock_rounded,
-	obscureText: _obscurePassword,
-	textInputAction: TextInputAction.done,
-	onSubmitted: (_) => _attemptLogin(),
-	suffixIcon: IconButton(
-		onPressed: _togglePasswordVisibility,
-		icon: Icon(
-			_obscurePassword
-					? Icons.visibility_rounded
-					: Icons.visibility_off_rounded,
-		),
-	),
-),
+final city = CityData.byId(cityId);
 ```
 
 ```dart
-SizedBox(
-	width: double.infinity,
-	child: FilledButton.icon(
-		onPressed: _attemptLogin,
-		icon: const Icon(Icons.login_rounded),
-		label: const Text('Entrar'),
-	),
-),
+return Hero(
+  tag: 'city-${city.id}',
+  child: ...,
+);
 ```
 
-```dart
-TextField(
-	controller: controller,
-	obscureText: obscureText,
-	textInputAction: textInputAction,
-	onSubmitted: onSubmitted,
-	decoration: InputDecoration(
-		hintText: hintText,
-		prefixIcon: Icon(prefixIcon),
-		suffixIcon: suffixIcon,
-	),
-),
+Explicacion breve:
+
+1. `byId` recupera la ciudad correcta desde los datos estaticos.
+2. `Hero` genera la transicion visual fluida entre lista y detalle.
+
+## 6. Evidencias de ejecucion
+
+1. Pruebas automatizadas ejecutadas con:
+
+```bash
+flutter test
 ```
 
-## 2. Acceso solo con credenciales correctas
+Resultado:
 
-**La segunda pantalla muestra la bienvenida y solo se abre si el usuario escribe Usuario y 12345.**
+- 3 tests completados correctamente.
 
-Respuesta:
+2. Ejecucion funcional confirmada en Web:
 
-La segunda pantalla solo se abre cuando se escribe Usuario y 12345, y entonces sale el mensaje de bienvenida.
-
-Codigo que lo demuestra:
-
-```dart
-void _attemptLogin() {
-	FocusScope.of(context).unfocus();
-
-	final username = _usernameController.text.trim();
-	final password = _passwordController.text;
-
-	if (username == 'Usuario' && password == '12345') {
-		setState(() {
-			_errorMessage = null;
-		});
-
-		Navigator.of(context).push(
-			MaterialPageRoute<void>(
-				builder: (_) => CounterScreen(username: username),
-			),
-		);
-		return;
-	}
-
-	setState(() {
-		_errorMessage = 'Credenciales incorrectas. Prueba con Usuario y 12345.';
-	});
-}
+```bash
+flutter run -d chrome
 ```
 
-```dart
-Text(
-	'Bienvenid@, ${widget.username}',
-	textAlign: TextAlign.center,
-	style: theme.textTheme.headlineMedium,
-),
+3. Estado de emuladores en este entorno:
+
+- Android Emulator no disponible por falta de Android SDK/AVD configurado.
+- iOS Simulator no disponible en Windows (requiere macOS + Xcode).
+
+## 7. Capturas de pantalla (evidencias)
+
+Ubicacion esperada para imagenes:
+
+```text
+docs/screenshots/
+  01-login.png
+  02-login-error.png
+  03-lista-ciudades.png
+  04-detalle-ciudad.png
 ```
 
-## 3. Diseño adaptado al ejemplo
+Vista previa en el documento:
 
-**El diseño sigue la idea del ejemplo, pero con un estilo más moderno y personal.**
+![Login](docs/screenshots/01-login.png)
+![Login con error](docs/screenshots/02-login-error.png)
+![Lista de ciudades](docs/screenshots/03-lista-ciudades.png)
+![Detalle de ciudad](docs/screenshots/04-detalle-ciudad.png)
 
-Respuesta:
+## 8. Conclusiones
 
-He respetado la idea del ejemplo, pero con un diseño mas moderno y limpio.
-
-Codigo que lo demuestra:
-
-```dart
-Text(
-	'La imagen del enunciado solo marca la funcionalidad. Aqui mantengo el login y la navegacion, pero con un diseno mas actual.',
-	style: theme.textTheme.bodyLarge,
-),
-```
-
-```dart
-Container(
-	padding: const EdgeInsets.all(28),
-	decoration: BoxDecoration(
-		color: Colors.white.withValues(alpha: 0.92),
-		borderRadius: BorderRadius.circular(32),
-		boxShadow: [
-			BoxShadow(
-				color: AppColors.primary.withValues(alpha: 0.10),
-				blurRadius: 40,
-				offset: const Offset(0, 20),
-			),
-		],
-	),
-	child: Column(
-		crossAxisAlignment: CrossAxisAlignment.start,
-		children: [
-			Row(
-				children: [
-					Container(
-						width: 70,
-						height: 70,
-						child: const Center(
-							child: FlutterLogo(size: 34),
-						),
-					),
-					const SizedBox(width: 16),
-					Expanded(
-						child: Column(
-							crossAxisAlignment: CrossAxisAlignment.start,
-							children: [
-								Text('Bienvenido'),
-								Text(
-									'Introduce tus datos para acceder al panel del contador.',
-								),
-							],
-						),
-					),
-				],
-			),
-		],
-	),
-),
-```
-
-```dart
-Container(
-	width: double.infinity,
-	padding: const EdgeInsets.all(28),
-	decoration: BoxDecoration(
-		gradient: const LinearGradient(
-			colors: [Color(0xFF0F172A), Color(0xFF102A43)],
-			begin: Alignment.topLeft,
-			end: Alignment.bottomRight,
-		),
-		borderRadius: BorderRadius.circular(32),
-	),
-	child: Column(
-		children: [
-			Text('Contador interactivo'),
-			const SizedBox(height: 22),
-			Text('$_counter'),
-			const SizedBox(height: 24),
-			Row(
-				children: [
-					Expanded(
-						child: OutlinedButton.icon(
-							onPressed: _decrementCounter,
-							icon: const Icon(Icons.remove_rounded),
-							label: const Text('Restar'),
-						),
-					),
-					const SizedBox(width: 16),
-					Expanded(
-						child: FilledButton.icon(
-							onPressed: _incrementCounter,
-							icon: const Icon(Icons.add_rounded),
-							label: const Text('Sumar'),
-						),
-					),
-				],
-			),
-		],
-	),
-),
-```
-
-## 4. Uso de widgets de diseño
-
-**La interfaz usa widgets de diseño como Column, Row, Container y SizedBox.**
-
-Respuesta:
-
-Si, en la interfaz uso varios widgets de diseño como Column, Row, Container y SizedBox.
-
-Codigo que lo demuestra:
-
-```dart
-child: Column(
-	crossAxisAlignment: CrossAxisAlignment.start,
-	children: [
-		Container(
-			padding: const EdgeInsets.symmetric(
-				horizontal: 14,
-				vertical: 8,
-			),
-			child: const Text('Actividad 3 - Login + Stateful'),
-		),
-		const SizedBox(height: 20),
-		Row(
-			children: [
-				Container(
-					width: 70,
-					height: 70,
-				),
-				const SizedBox(width: 16),
-				Expanded(
-					child: Column(
-						crossAxisAlignment: CrossAxisAlignment.start,
-						children: [
-							Text(
-								'Bienvenido',
-								style: theme.textTheme.titleLarge,
-							),
-							const SizedBox(height: 6),
-							Text(
-								'Introduce tus datos para acceder al panel del contador.',
-								style: theme.textTheme.bodyMedium,
-							),
-						],
-					),
-				),
-			],
-		),
-	],
-),
-```
-
-```dart
-Row(
-	children: [
-		Expanded(
-			child: OutlinedButton.icon(
-				onPressed: _decrementCounter,
-				icon: const Icon(Icons.remove_rounded),
-				label: const Text('Restar'),
-			),
-		),
-		const SizedBox(width: 16),
-		Expanded(
-			child: FilledButton.icon(
-				onPressed: _incrementCounter,
-				icon: const Icon(Icons.add_rounded),
-				label: const Text('Sumar'),
-			),
-		),
-	],
-),
-```
-
-## 5. Uso de StatefulWidget
-
-**La app utiliza StatefulWidget en las pantallas donde cambian datos.**
-
-Respuesta:
-
-Si, uso StatefulWidget tanto en el login como en la pantalla del contador porque hay datos que cambian.
-
-Codigo que lo demuestra:
-
-```dart
-class LoginScreen extends StatefulWidget {
-	const LoginScreen({super.key});
-
-	@override
-	State<LoginScreen> createState() => _LoginScreenState();
-}
-
-class _LoginScreenState extends State<LoginScreen> {
-	bool _obscurePassword = true;
-	String? _errorMessage;
-}
-```
-
-```dart
-class CounterScreen extends StatefulWidget {
-	const CounterScreen({super.key, required this.username});
-
-	final String username;
-
-	@override
-	State<CounterScreen> createState() => _CounterScreenState();
-}
-
-class _CounterScreenState extends State<CounterScreen> {
-	int _counter = 12;
-}
-```
-
-## 6. Contador en la segunda pantalla
-
-**La segunda pantalla incluye un contador que sube y baja con sus botones.**
-
-Respuesta:
-
-Si, en la segunda pantalla hay un contador que sube y baja cuando pulso los botones.
-
-Codigo que lo demuestra:
-
-```dart
-class _CounterScreenState extends State<CounterScreen> {
-	int _counter = 12;
-
-	void _incrementCounter() {
-		setState(() {
-			_counter++;
-		});
-	}
-
-	void _decrementCounter() {
-		setState(() {
-			_counter--;
-		});
-	}
-}
-```
-
-```dart
-Text(
-	'$_counter',
-	key: ValueKey(_counter),
-	style: theme.textTheme.headlineLarge?.copyWith(
-		color: Colors.white,
-		fontSize: 58,
-		fontWeight: FontWeight.w800,
-	),
-),
-```
-
-```dart
-OutlinedButton.icon(
-	onPressed: _decrementCounter,
-	icon: const Icon(Icons.remove_rounded),
-	label: const Text('Restar'),
-),
-
-FilledButton.icon(
-	onPressed: _incrementCounter,
-	icon: const Icon(Icons.add_rounded),
-	label: const Text('Sumar'),
-),
-```
+1. Se cumplieron los objetivos funcionales del ejercicio: login, validacion, acceso controlado y navegacion por pantallas.
+2. La separacion por capas facilita el mantenimiento y la escalabilidad del proyecto.
+3. El uso de widgets reutilizables reduce duplicacion y mejora la consistencia del codigo.
+4. La validacion mediante pruebas de widgets aporta confiabilidad sobre el flujo principal.
+5. Como mejora futura, se recomienda integrar autenticacion real con backend y almacenamiento seguro de sesion.
