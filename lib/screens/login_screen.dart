@@ -47,7 +47,12 @@ class _LoginScreenState extends State<LoginScreen> {
 
     // Permite acceso solo con credenciales demo definidas.
     if (username == 'user' && password == 'pass12345') {
-      Navigator.pushNamed(context, Routes.home, arguments: username);
+      Navigator.pushNamedAndRemoveUntil(
+        context,
+        Routes.home,
+        (route) => false,
+        arguments: username,
+      );
       return;
     }
 
