@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import 'screens/login_screen.dart';
+import 'routing/app_routes.dart';
+import 'routing/routes.dart';
 import 'theme/app_theme.dart';
 
 class MyApp extends StatelessWidget {
@@ -13,7 +14,8 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'Actividad 4 Flutter',
       theme: AppTheme.theme, // Aplica estilos compartidos a toda la app.
-      home: const LoginScreen(), // Primer flujo que ve el usuario.
+      routes: appRoutes,
+      initialRoute: Routes.splash,
     );
   }
 }

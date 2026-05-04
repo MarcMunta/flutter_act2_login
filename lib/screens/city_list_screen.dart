@@ -11,6 +11,27 @@ class CityListScreen extends StatelessWidget {
 
   final String username; // Valor recibido desde el login para personalizar saludo.
 
+  Future<void> _showDialogExample(BuildContext context) {
+    // Ejemplo de showDialog con acciones, como en la actividad.
+    return showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Dialogo de ejemplo'),
+        content: Text('Sesion iniciada para $username.'),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.pop(context, 'Cancelar'),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, 'OK'),
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
+  }
+
   void _openCity(BuildContext context, String cityId) {
     // Navega al detalle usando el id de la ciudad seleccionada.
     Navigator.of(context).push(
@@ -23,7 +44,16 @@ class CityListScreen extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text('Hola, $username')), // Confirma sesion iniciada.
+      appBar: AppBar(
+        title: Text('Hola, $username'),
+        actions: [
+          IconButton(
+            onPressed: () => _showDialogExample(context),
+            icon: const Icon(Icons.chat_bubble_outline_rounded),
+            tooltip: 'Mostrar dialogo',
+          ),
+        ],
+      ), // Confirma sesion iniciada.
       body: Stack(
         children: [
           const BackgroundDecorations(invert: true),

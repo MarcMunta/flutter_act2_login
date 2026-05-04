@@ -4,11 +4,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_act2_login/main.dart';
 
 void main() {
+  Future<void> waitForSplash(WidgetTester tester) async {
+    // Avanza el tiempo simulado hasta completar el splash con delay.
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+  }
+
   testWidgets('valida el formato del password antes de iniciar sesion', (
     WidgetTester tester,
   ) async {
     // Monta la app completa para testear flujo real de UI.
     await tester.pumpWidget(const MyApp());
+    await waitForSplash(tester);
 
     // Introduce credenciales con password invalido por longitud.
     await tester.enterText(find.byType(TextFormField).at(0), 'user');
@@ -33,6 +40,7 @@ void main() {
     (WidgetTester tester) async {
       // Construye app para validar autenticacion negativa.
       await tester.pumpWidget(const MyApp());
+      await waitForSplash(tester);
 
       await tester.enterText(find.byType(TextFormField).at(0), 'user');
       await tester.enterText(find.byType(TextFormField).at(1), 'pass6789');
@@ -57,6 +65,7 @@ void main() {
   ) async {
     // Valida camino feliz completo: login, lista y detalle.
     await tester.pumpWidget(const MyApp());
+    await waitForSplash(tester);
 
     await tester.enterText(find.byType(TextFormField).at(0), 'user');
     await tester.enterText(find.byType(TextFormField).at(1), 'pass12345');

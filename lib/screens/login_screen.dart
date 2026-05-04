@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../data/city_data.dart';
+import '../routing/routes.dart';
 import '../theme/app_colors.dart';
 import '../widgets/background_decorations.dart';
 import '../widgets/styled_text_field.dart';
-import 'city_list_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -47,11 +47,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
     // Permite acceso solo con credenciales demo definidas.
     if (username == 'user' && password == 'pass12345') {
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => CityListScreen(username: username), // Pasa el usuario a la siguiente pantalla.
-        ),
-      );
+      Navigator.pushNamed(context, Routes.home, arguments: username);
       return;
     }
 
