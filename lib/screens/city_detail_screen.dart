@@ -5,14 +5,20 @@ import '../widgets/background_decorations.dart';
 import '../widgets/city_hero_image.dart';
 
 class CityDetailScreen extends StatelessWidget {
-  const CityDetailScreen({super.key, required this.cityId});
+  const CityDetailScreen({
+    super.key,
+    required this.cityId,
+    required this.username,
+  });
 
   final String cityId; // Id recibido desde la lista para buscar la ciudad.
+  final String username; // Usuario logueado mostrado dentro de cada ficha.
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final city = CityData.byId(cityId); // Carga datos de la ciudad seleccionada.
+    // Carga datos de la ciudad seleccionada.
+    final city = CityData.byId(cityId);
 
     return Scaffold(
       appBar: AppBar(title: Text(city.name)),
@@ -89,21 +95,81 @@ class CityDetailScreen extends StatelessWidget {
                           city.description,
                           style: theme.textTheme.bodyLarge,
                         ),
+                        const SizedBox(height: 18),
+                        _DialogInfoPanel(username: username, color: city.color),
                         const SizedBox(height: 22),
                         Text(
                           'Puntos destacados',
                           style: theme.textTheme.titleLarge,
                         ),
                         const SizedBox(height: 12),
-                        for (final point in city.highlights) ...[ // Lista dinamica de puntos destacados.
+                        for (final point in city.highlights) ...[
+                          // Lista dinamica de puntos destacados.
                           _HighlightTile(point: point, color: city.color),
                           const SizedBox(height: 10),
                         ],
+                        const SizedBox(height: 12),
+                        SizedBox(
+                          width: double.infinity,
+                          child: FilledButton.icon(
+                            onPressed: () => Navigator.of(context).pop(city.id),
+                            icon: const Icon(Icons.delete_outline_rounded),
+                            label: const Text('Eliminar ciudad'),
+                            style: FilledButton.styleFrom(
+                              backgroundColor: const Color(0xFFB91C1C),
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(vertical: 14),
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                   ),
                 ],
               ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DialogInfoPanel extends StatelessWidget {
+  const _DialogInfoPanel({required this.username, required this.color});
+
+  final String username;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.chat_bubble_outline_rounded, color: color),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Dialogo de ejemplo', style: theme.textTheme.titleMedium),
+                const SizedBox(height: 6),
+                Text(
+                  'Sesion iniciada para $username.',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: const Color(0xFF475569),
+                  ),
+                ),
+              ],
             ),
           ),
         ],

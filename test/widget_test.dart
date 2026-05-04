@@ -88,5 +88,39 @@ void main() {
 
     expect(find.text('Puntos destacados'), findsOneWidget);
     expect(find.text('Fuerte Rojo y Jama Masjid'), findsOneWidget);
+    expect(find.text('Dialogo de ejemplo'), findsOneWidget);
+    expect(find.text('Sesion iniciada para user.'), findsOneWidget);
   });
+
+  testWidgets(
+    'elimina una ciudad solo de la sesion actual y vuelve a la lista',
+    (WidgetTester tester) async {
+      await tester.pumpWidget(const MyApp());
+      await waitForSplash(tester);
+
+      await tester.enterText(find.byType(TextFormField).at(0), 'user');
+      await tester.enterText(find.byType(TextFormField).at(1), 'pass12345');
+
+      await tester.ensureVisible(find.text('Acceder'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Acceder'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Delhi'), findsWidgets);
+
+      await tester.ensureVisible(find.text('Delhi').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Delhi').first);
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.text('Eliminar ciudad'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Eliminar ciudad'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Hola, user'), findsOneWidget);
+      expect(find.text('Delhi'), findsNothing);
+      expect(find.text('London'), findsWidgets);
+    },
+  );
 }

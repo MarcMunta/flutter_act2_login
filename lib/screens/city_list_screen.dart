@@ -6,53 +6,45 @@ import '../widgets/background_decorations.dart';
 import '../widgets/city_card.dart';
 import 'city_detail_screen.dart';
 
-class CityListScreen extends StatelessWidget {
+class CityListScreen extends StatefulWidget {
   const CityListScreen({super.key, required this.username});
 
-  final String username; // Valor recibido desde el login para personalizar saludo.
+  // Valor recibido desde el login para personalizar saludo.
+  final String username;
 
-  Future<void> _showDialogExample(BuildContext context) {
-    // Ejemplo de showDialog con acciones, como en la actividad.
-    return showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Dialogo de ejemplo'),
-        content: Text('Sesion iniciada para $username.'),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.pop(context, 'Cancelar'),
-            child: const Text('Cancelar'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, 'OK'),
-            child: const Text('OK'),
-          ),
-        ],
+  @override
+  State<CityListScreen> createState() => _CityListScreenState();
+}
+
+class _CityListScreenState extends State<CityListScreen> {
+  final Set<String> _hiddenCityIds = <String>{};
+
+  Future<void> _openCity(BuildContext context, String cityId) async {
+    // Navega al detalle usando el id de la ciudad seleccionada.
+    final deletedCityId = await Navigator.of(context).push<String>(
+      MaterialPageRoute<String>(
+        builder: (_) =>
+            CityDetailScreen(cityId: cityId, username: widget.username),
       ),
     );
-  }
 
-  void _openCity(BuildContext context, String cityId) {
-    // Navega al detalle usando el id de la ciudad seleccionada.
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => CityDetailScreen(cityId: cityId)),
-    );
+    if (!context.mounted || deletedCityId == null) return;
+
+    setState(() {
+      _hiddenCityIds.add(deletedCityId);
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final visibleCities = CityData.cities
+        .where((city) => !_hiddenCityIds.contains(city.id))
+        .toList();
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Hola, $username'),
-        actions: [
-          IconButton(
-            onPressed: () => _showDialogExample(context),
-            icon: const Icon(Icons.chat_bubble_outline_rounded),
-            tooltip: 'Mostrar dialogo',
-          ),
-        ],
+        title: Text('Hola, ${widget.username}'),
       ), // Confirma sesion iniciada.
       body: Stack(
         children: [
@@ -99,7 +91,18 @@ class CityListScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 18),
-                for (final city in CityData.cities) ...[ // Renderiza una card por ciudad del catalogo.
+                if (visibleCities.isEmpty)
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: Text(
+                        'No quedan ciudades visibles. Reinicia la app para verlas de nuevo.',
+                        style: theme.textTheme.bodyLarge,
+                      ),
+                    ),
+                  ),
+                for (final city in visibleCities) ...[
+                  // Renderiza una card por ciudad visible en esta sesion.
                   CityCard(
                     city: city,
                     onTap: () => _openCity(context, city.id),
